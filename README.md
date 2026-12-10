@@ -1,8 +1,20 @@
 # 🇰🇪 NairobiSignal
 
-**Live Economic Intelligence for the Kenyan Tech Ecosystem.**
+**A signal pipeline for Kenyan tech and business news.**
 
-NairobiSignal is a proprietary intelligence terminal that captures, scores, and visualizes the movement of capital and policy in Nairobi in real-time.
+NairobiSignal pulls articles from Kenyan tech and business RSS feeds, scores each one with a keyword-weighted rule set for capital, policy and strategy signals, stores the results in Supabase, and shows them in a Next.js dashboard backed by a small FastAPI API.
+
+> **Status:** Runs locally · no public deployment (the earlier Vercel deployment is offline) · no automated tests yet
+
+## Evidence at a Glance
+
+| Claim | Evidence | Type |
+|---|---|---|
+| Ingestion, scoring and dashboard run end to end | Quick Start below, against your own Supabase project | Local run |
+| Scoring is transparent | Keyword weights in [`processing/score_signal.py`](./processing/score_signal.py); no model calls | Source code |
+| March 2026 baseline figures | Reported from the project's own Supabase data (see [Baseline](#-baseline-march-2026)) | Reported, not reproducible from this repo |
+
+Not claimed: a live service, real-time coverage, or investment advice. The scores rank headlines for a person to read; they do not judge whether a story is accurate or important.
 
 ---
 
@@ -12,7 +24,7 @@ The project follows a **Decoupled Data Pipeline** architecture, separating high-
 ```mermaid
 graph TD
     subgraph Ingestion
-        A[12 RSS Sources] -->|Scrape| B(Ingestion Engine)
+        A[RSS sources<br/>Supabase sources table] -->|Fetch| B(Ingestion Engine)
         B -->|v1.5 Scoring| C{Signal Scorer}
         C -->|High Signal| D[(Supabase DB)]
     end
@@ -93,7 +105,7 @@ http://localhost:3000
 
 - **v1.5 Scoring Lens** — Filters noise to surface high-impact signals only
 - **Weekly Momentum Chart** — Visualizes capital vs policy signal split by week
-- **Real-time Feed** — 9 sources including TechCabal, Kenyan Wall Street, TechTrends KE
+- **Source feed** — RSS sources such as TechCabal, Kenyan Wall Street and TechTrends KE, listed in the Supabase `sources` table
 - **Automated Briefing** — Daily email digest of signals scoring above 5.0
 - **Noise Suppression** — Hard zero scoring for gambling, gossip, and meme coins
 
@@ -110,7 +122,9 @@ http://localhost:3000
 
 ---
 
-## 📈 Current Baseline
+## 📈 Baseline (March 2026)
+
+These figures were reported from the project's Supabase database on 2 March 2026. The repository does not include that data, so they cannot be reproduced from a fresh clone.
 
 - **128 articles** scored as of March 2, 2026
 - **550% surge** in capital signals week of Feb 23
@@ -126,6 +140,16 @@ SUPABASE_KEY=your_supabase_anon_key
 RESEND_API_KEY=your_resend_key
 ENVIRONMENT=development
 ```
+
+---
+
+## ⚠️ Known Limitations
+
+1. **No public deployment.** `render.yaml` describes a Render API service and the frontend was on Vercel, but neither is running now.
+2. **No automated tests.** Scoring rules and API routes are checked by hand only.
+3. **Keyword scoring is brittle.** Weights are hand-set; a story can score high on a matching word with no real signal, or miss a real signal phrased differently. There is no labelled set measuring precision.
+4. **`run_pipeline.sh` is out of date.** It calls `ingestion/playwright_fetch.py`, which now lives in `archive/`, and uses a hard-coded local path. Run the steps by hand until it is updated.
+5. **Source list lives in the database.** The feeds are rows in Supabase, so the repo alone does not show which sources are active.
 
 ---
 
